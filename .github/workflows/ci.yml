@@ -1,0 +1,112 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  schedule:
+    - cron: '0 0 * * 0'  # Weekly
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.11', '3.12', '3.13']
+
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+        cache: 'pip'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r dev-agent/requirements.txt
+        pip install pytest pytest-cov flake8 black mypy
+
+    - name: Lint with flake8
+      run: |
+        flake8 dev-agent/ --count --select=E9,F63,F7,F82 --show-source --statistics
+        flake8 dev-agent/ --count --exit-zero --max-complexity=10 --max-line-length=100 --statistics
+
+    - name: Format check with black
+      run: black --check dev-agent/ --line-length 100
+
+    - name: Type check with mypy
+      continue-on-error: true
+      run: mypy dev-agent/ --ignore-missing-imports
+
+    - name: Run tests with pytest
+      run: |
+        pytest dev-agent/tests/ -v --cov=dev-agent --cov-report=xml --cov-report=html
+
+    - name: Upload coverage to Codecov
+      uses: codecov/codecov-action@v3
+      with:
+        files: ./coverage.xml
+        flags: unittests
+        name: codecov-umbrella
+        fail_ci_if_error: false
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.13'
+    
+    - name: Install security tools
+      run: |
+        pip install bandit safety
+    
+    - name: Run Bandit security scan
+      continue-on-error: true
+      run: |
+        bandit -r dev-agent/ -f json -o bandit-report.json || true
+    
+    - name: Check dependencies with safety
+      continue-on-error: true
+      run: |
+        safety check --json || true
+
+  build:
+    runs-on: ubuntu-latest
+    needs: [test, security]
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v2
+    
+    - name: Build Docker image
+      run: |
+        docker build -t dev-enterprise-ai:${{ github.sha }} .
+        docker build -t dev-enterprise-ai:latest .
+    
+    - name: Test Docker image
+      run: |
+        docker run --rm dev-enterprise-ai:latest streamlit --version
+
+  codeql:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Initialize CodeQL
+      uses: github/codeql-action/init@v2
+      with:
+        languages: 'python'
+    
+    - name: Perform CodeQL Analysis
+      uses: github/codeql-action/analyze@v2
