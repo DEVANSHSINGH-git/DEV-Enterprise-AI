@@ -1,0 +1,30 @@
+{
+  "devanshsinghhh@gmail.com": {
+    "id": "e6df2b07093fa65e45535e06c9bfc24c",
+    "name": "Devansh ",
+    "email": "devanshsinghhh@gmail.com",
+    "password_hash": "62d3c6a5c68b5ffb8cf5f9eb6d0d5a26662ae9819c3c5e398465ef8b17a43fcc",
+    "role": "user"
+  },
+  "shubham@gmail.com": {
+    "id": "0350ccbc59f267bc5e34678a625569d3",
+    "name": "SHUBHAM",
+    "email": "shubham@gmail.com",
+    "password_hash": "841d5f9462035f9f0f9434d4b6216afef10ab973c8f2bd27d3501c6626222280",
+    "role": "user"
+  },
+  "DEV@GMAIL.COM": {
+    "id": "65bd145240ba6be781f7aa18eaf0e755",
+    "name": "DEV",
+    "email": "DEV@GMAIL.COM",
+    "password_hash": "0b36c92ed1e48974121a6f6723167a11383f394e1b1ef73780543f37e2dc8f46",
+    "role": "user"
+  },
+  "NITITN@GMAIL.COM": {
+    "id": "e90420076e2e83992505d910ec65d375",
+    "name": "NITIN",
+    "email": "NITITN@GMAIL.COM",
+    "password_hash": "93fa4a6fbd597b50efb63dca40ac3e1a54995b5976e5f8ba650af1c67e91d849",
+    "role": "user"
+  }
+}

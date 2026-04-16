@@ -1,0 +1,64 @@
+# ============================================
+# DEV — .gitignore
+# Protects secrets, tokens, and build artifacts
+# ============================================
+
+# ──── SECRETS (CRITICAL) ────
+.env
+.env.*
+!.env.example
+credentials.md
+credentials.txt
+*.pem
+*.key
+*.crt
+token.json
+client_secret*.json
+google_credentials.json
+oauth_tokens/
+
+# ──── Python ────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+.Python
+pip-log.txt
+pip-delete-this-directory.txt
+
+# ──── Virtual Environments ────
+venv/
+env/
+.venv/
+ENV/
+
+# ──── IDE ────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ──── Streamlit ────
+.streamlit/secrets.toml
+
+# ──── Testing ────
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+.pytest_cache/
+nosetests.xml
+coverage.xml
+*.cover
+
+# ──── Logs ────
+*.log
+logs/
